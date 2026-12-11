@@ -18,3 +18,15 @@ class ScriptedModel(GenericFakeChatModel):
 
 def scripted(*messages) -> ScriptedModel:
     return ScriptedModel(messages=iter(messages))
+
+
+def sample_trip(**overrides) -> dict:
+    trip = {
+        "destination": "Munnar", "country": "India", "origin": "Bengaluru", "nationality": "Indian",
+        "start_date": "", "end_date": "", "duration_days": 5, "travel_month": "March", "travellers": 2,
+        "traveller_profile": "couple", "budget_level": "mid-range", "budget_amount": 0.0, "currency": "INR",
+        "interests": ["tea estates", "waterfalls"], "pace": "relaxed", "special_requirements": "",
+        "missing_info": [],
+    }
+    trip.update(overrides)
+    return trip
