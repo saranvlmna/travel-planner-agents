@@ -1,7 +1,7 @@
 [project]
 name = "trip-planner"
 version = "0.1.0"
-description = "Add your description here"
+description = "Agentic trip planner: LangGraph agents on Claude that research a trip and build a PDF plan"
 authors = [
     { name = "Saranjith Palakkandy", email = "saranvlmna@gmail.com" }
 ]
@@ -29,3 +29,6 @@ dev = [
     "pytest>=9.2.0",
     "respx>=0.23.1",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
