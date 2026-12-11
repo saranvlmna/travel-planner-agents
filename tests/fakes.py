@@ -1,0 +1,20 @@
+"""Test doubles for chat models."""
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+
+
+class ScriptedModel(GenericFakeChatModel):
+    """Returns scripted AIMessages in order; bind_tools is a no-op; counts calls."""
+
+    calls: int = 0
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        self.calls += 1
+        return super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+
+def scripted(*messages) -> ScriptedModel:
+    return ScriptedModel(messages=iter(messages))
