@@ -68,3 +68,10 @@ def forecast_table(rows: list[dict]) -> str:
         for r in rows
     ]
     return "\n".join(lines)
+
+
+def section(title: str, data) -> str:
+    """A labelled JSON block of another agent's output for use in a prompt."""
+    if not data:
+        return f"{title}: not available."
+    return f"{title}:\n{json.dumps(data, ensure_ascii=False)}"

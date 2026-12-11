@@ -58,3 +58,50 @@ def test_research_agent_failure_is_soft(monkeypatch):
     monkeypatch.setattr(research, "research_and_extract", boom)
     out = news.news_node({"trip": sample_trip()})
     assert out == {"news": {}, "errors": ["news: search down"]}
+
+
+from trip_planner import llm  # noqa: E402
+from trip_planner.agents import itinerary, packing, stay  # noqa: E402
+from trip_planner.schemas import DayPlan, Itinerary, StayReport  # noqa: E402
+
+
+def _days(n):
+    return [minimal(DayPlan, day_number=i + 1) for i in range(n)]
+
+
+def test_itinerary_retries_on_wrong_day_count(monkeypatch):
+    results = iter([minimal(Itinerary, days=_days(4)), minimal(Itinerary, days=_days(5))])
+    prompts = []
+
+    def fake(schema, system, prompt, effort="low"):
+        prompts.append(prompt)
+        return next(results)
+
+    monkeypatch.setattr(llm, "structured", fake)
+    out = itinerary.itinerary_node({"trip": sample_trip(duration_days=5)})
+    assert len(prompts) == 2
+    assert "5" in prompts[1] and "4" in prompts[1]
+    assert len(out["itinerary"]["days"]) == 5
+
+
+def test_itinerary_uses_destination_places(monkeypatch):
+    prompts = []
+    monkeypatch.setattr(llm, "structured", lambda s, sy, p, effort="low": prompts.append(p) or minimal(
+        Itinerary, days=_days(5)))
+    itinerary.itinerary_node({"trip": sample_trip(), "destination": {"top_places": [{"name": "Eravikulam"}]}})
+    assert "Eravikulam" in prompts[0]
+
+
+def test_packing_soft_fails(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("nope")
+
+    monkeypatch.setattr(llm, "structured", boom)
+    out = packing.packing_node({"trip": sample_trip()})
+    assert out == {"packing": {}, "errors": ["packing: nope"]}
+
+
+def test_stay_task_includes_itinerary_areas(captured):
+    out = stay.stay_node({"trip": sample_trip(), "itinerary": {"days": [{"day_number": 1, "area_focus": "Chinnakanal"}]}})
+    assert "Chinnakanal" in captured[0]["task"]
+    assert out["stay"] == minimal(StayReport).model_dump()
