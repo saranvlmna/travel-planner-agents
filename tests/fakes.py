@@ -30,3 +30,24 @@ def sample_trip(**overrides) -> dict:
     }
     trip.update(overrides)
     return trip
+
+
+def minimal(schema, **overrides):
+    """A valid instance of `schema` with empty/zero values (first option for Literals)."""
+    import typing
+
+    from pydantic import BaseModel
+
+    def empty(annotation):
+        origin = typing.get_origin(annotation)
+        if origin is typing.Literal:
+            return typing.get_args(annotation)[0]
+        if origin is list:
+            return []
+        if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+            return minimal(annotation).model_dump()
+        return {str: "", int: 0, float: 0.0, bool: False}.get(annotation, None)
+
+    data = {name: empty(field.annotation) for name, field in schema.model_fields.items()}
+    data.update(overrides)
+    return schema.model_validate(data)

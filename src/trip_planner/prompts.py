@@ -49,3 +49,22 @@ def revision_block(feedback: list[str], previous: dict | None) -> str:
             f"{json.dumps(previous, ensure_ascii=False)}\n"
         )
     return block
+
+
+def climate_table(rows: list[dict]) -> str:
+    if not rows:
+        return "Climate history: not available."
+    lines = ["Monthly climate (average of the last two years): month | high °C | low °C | rain mm | rainy days"]
+    lines += [f"{r['month']} | {r['avg_high_c']} | {r['avg_low_c']} | {r['rain_mm']} | {r['rainy_days']}" for r in rows]
+    return "\n".join(lines)
+
+
+def forecast_table(rows: list[dict]) -> str:
+    if not rows:
+        return "Daily forecast: not available (the trip is more than 16 days away, or dates are not fixed)."
+    lines = ["Daily forecast: date | conditions | high °C | low °C | rain chance % | rain mm | wind km/h"]
+    lines += [
+        f"{r['date']} | {r['summary']} | {r['high_c']} | {r['low_c']} | {r['rain_chance_pct']} | {r['rain_mm']} | {r['wind_kmh']}"
+        for r in rows
+    ]
+    return "\n".join(lines)
