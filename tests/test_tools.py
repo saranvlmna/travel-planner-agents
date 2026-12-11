@@ -151,3 +151,22 @@ def test_country_info_by_name():
 
 def test_country_info_unknown_returns_error():
     assert "error" in country.country_info("Atlantis")
+
+
+def test_tool_wrappers_return_json(monkeypatch):
+    import json
+
+    from trip_planner.tools import langchain_tools as lt
+
+    monkeypatch.setattr(guide, "travel_guide", lambda place, sections=None: {"title": place})
+    assert json.loads(lt.travel_guide_tool.invoke({"place": "Munnar"}))["title"] == "Munnar"
+
+    far = (date.today() + timedelta(days=40)).isoformat()
+    out = lt.weather_forecast_tool.invoke({"latitude": 10.0, "longitude": 77.0, "start_date": far, "end_date": far})
+    assert "error" in out
+
+
+def test_web_search_spec():
+    from trip_planner.tools.langchain_tools import WEB_SEARCH
+
+    assert WEB_SEARCH == {"type": "web_search_20260318", "name": "web_search", "max_uses": 6}
