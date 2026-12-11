@@ -91,3 +91,30 @@ def test_cli_connection_error_shows_message(offline, monkeypatch, capsys):
     monkeypatch.setattr("trip_planner.llm.structured", offline_err)
     assert cli.main(["3 days in Munnar", "--yes"]) == 1
     assert "connect" in capsys.readouterr().out.lower()
+
+
+def test_cli_ctrl_c_exits_immediately(offline, monkeypatch, capsys):
+    import pytest
+
+    def interrupted(*a, **k):
+        raise KeyboardInterrupt
+
+    exits = []
+
+    def fake_exit(code):
+        exits.append(code)
+        raise SystemExit(code)
+
+    monkeypatch.setattr("trip_planner.llm.structured", interrupted)
+    monkeypatch.setattr(cli.os, "_exit", fake_exit)
+    with pytest.raises(SystemExit):
+        cli.main(["3 days in Munnar", "--yes"])
+    assert exits == [130]
+    assert "Cancelled" in capsys.readouterr().out
+
+
+def test_cli_prints_model_text_with_markup_safely(offline, monkeypatch, capsys):
+    offline.canned["itinerary"]["days"][0]["title"] = "Tea [/estate] walk [bold]"
+    _answers(monkeypatch, "")
+    assert cli.main(["5 days in Munnar"]) == 0
+    assert "Tea [/estate] walk [bold]" in capsys.readouterr().out

@@ -64,3 +64,10 @@ def test_intake_without_destination_after_max_rounds_raises(monkeypatch):
         destination="", country="", missing_info=["Where to?"])))
     with pytest.raises(llm.TripPlannerError):
         intake.intake_node({"user_request": "a holiday", "clarify_rounds": 2})
+
+
+def test_intake_defaults_duration_when_not_asked(monkeypatch):
+    monkeypatch.setattr(llm, "structured", lambda *a, **k: TripRequest(**sample_trip(
+        start_date="2027-03-10", end_date="", duration_days=0, missing_info=[])))
+    result = intake.intake_node({"user_request": "Munnar from March 10"})
+    assert result["trip"]["duration_days"] == 3

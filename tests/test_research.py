@@ -61,3 +61,11 @@ def test_research_and_extract_uses_structured(monkeypatch):
     result = research.research_and_extract("packing", PackingList, "sys", "task", [])
     assert result.notes == "x"
     assert "notes about rain" in prompts[0]
+
+
+def test_research_marks_truncated_notes(monkeypatch):
+    model = scripted(AIMessage("partial notes", response_metadata={"stop_reason": "max_tokens"}))
+    monkeypatch.setattr(llm, "get_llm", lambda effort="medium": model)
+    notes = research.run_research_agent("news", "sys", "task", [])
+    assert notes.startswith("partial notes")
+    assert "cut off" in notes

@@ -84,3 +84,15 @@ def test_review_summary_shape():
     assert s["budget_range"] == "100 - 200 INR"
     assert s["stay_areas"] == ["Chithirapuram"]
     assert s["dates"] == "2027-03-10 to 2027-03-14"
+
+
+def test_route_revision_trip_basics_restart_at_intake():
+    assert review.route_revision(_state(["trip", "itinerary"])) == ["intake"]
+
+
+def test_revise_node_trip_change_becomes_clarification(monkeypatch):
+    monkeypatch.setattr(llm, "structured",
+                        lambda *a, **k: RevisionPlan(agents=["trip"], instructions="Trip is now 6 days"))
+    out = review.revise_node({"trip": sample_trip(), "clarifications": ["5 days"], "feedback": ["make it 6 days"]})
+    assert out["clarifications"] == ["5 days", "make it 6 days"]
+    assert out["revision"]["agents"] == ["trip"]

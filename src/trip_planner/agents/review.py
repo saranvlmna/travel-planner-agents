@@ -12,16 +12,20 @@ from trip_planner.state import TripState, dump
 
 # Order in which agents run; a revision restarts at the earliest stage it touches.
 STAGES: list[set[str]] = [
+    {"trip"},  # re-runs intake (then everything after it)
     {"destination", "news", "logistics"},
     {"itinerary"},
     {"stay", "packing"},
     {"budget"},
     {"pdf"},
 ]
-REVISABLE = sorted(set().union(*STAGES))
+# Graph nodes a revision can jump to ("trip" is handled by the intake node).
+REVISION_TARGETS = sorted(set().union(*STAGES) - {"trip"}) + ["intake"]
 
 REVISE_SYSTEM = """You coordinate a trip-planning team. The user reviewed a draft plan and asked for changes.
 Choose which agents must redo their work to apply the LATEST request; later stages re-run automatically.
+- trip: the trip basics - destination, dates, length, number of travellers, budget, interests, pace
+  (choose this whenever the request changes any of them; everything is then re-planned)
 - destination: best time to visit, places, hidden gems, food, experiences
 - news: recent news, alerts, events
 - logistics: getting there/around, visa, advisories, money, connectivity
@@ -75,11 +79,17 @@ def revise_node(state: TripState) -> dict:
         f"Latest request: {feedback[-1] if feedback else ''}"
     )
     plan = llm.structured(RevisionPlan, REVISE_SYSTEM, prompt, effort="low")
-    return {"revision": dump(plan)}
+    update: dict = {"revision": dump(plan)}
+    if "trip" in plan.agents and feedback:
+        # Intake re-reads the request with this change as an answer that overrides the original.
+        update["clarifications"] = [*(state.get("clarifications") or []), feedback[-1]]
+    return update
 
 
 def route_revision(state: TripState) -> list[str]:
     chosen = set((state.get("revision") or {}).get("agents") or [])
+    if "trip" in chosen:
+        return ["intake"]
     for stage in STAGES:
         hit = chosen & stage
         if hit:

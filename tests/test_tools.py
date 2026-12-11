@@ -170,3 +170,10 @@ def test_web_search_spec():
     from trip_planner.tools.langchain_tools import WEB_SEARCH
 
     assert WEB_SEARCH == {"type": "web_search_20260318", "name": "web_search", "max_uses": 6}
+
+
+@respx.mock
+def test_geocode_without_country_match_is_not_found():
+    respx.get(GEO_URL).mock(return_value=httpx.Response(200, json={"results": [
+        _geo_result("Munnar", "Elsewhere", "XX")]}))
+    assert "error" in geo.geocode("Munnar", country="India")

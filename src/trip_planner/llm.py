@@ -49,6 +49,12 @@ def structured(schema: type[T], system: str, prompt: str, effort: Effort = "low"
     if isinstance(raw, AIMessage):
         check_refusal(raw)
     parsed = result.get("parsed")
+    stop_reason = (raw.response_metadata or {}).get("stop_reason") if isinstance(raw, AIMessage) else None
+    if parsed is None and stop_reason == "max_tokens":
+        raise TripPlannerError(
+            f"Claude's {schema.__name__} answer was too long and got cut off at {config.MAX_TOKENS} tokens. "
+            "Try a shorter trip or fewer details."
+        )
     if parsed is None:
         raise TripPlannerError(f"Could not read Claude's {schema.__name__} output: {result.get('parsing_error')}")
     return parsed

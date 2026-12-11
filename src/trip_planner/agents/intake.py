@@ -36,6 +36,8 @@ def intake_node(state: TripState) -> dict:
             trip.duration_days = span.days + 1
         except ValueError:
             pass
+    if not trip.missing_info and trip.duration_days <= 0:
+        trip.duration_days = config.DEFAULT_DURATION_DAYS
     if state.get("clarify_rounds", 0) >= config.MAX_CLARIFY_ROUNDS:
         if not trip.destination.strip():
             raise llm.TripPlannerError("No destination given, so there is nothing to plan. Please start again with a place.")

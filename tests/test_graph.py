@@ -65,3 +65,15 @@ def test_graph_survives_failed_news_agent(offline):
     assert Path(out["pdf_path"]).exists()
     assert out["news"] == {}
     assert any(e.startswith("news:") for e in out["errors"])
+
+
+def test_graph_revision_of_trip_basics_reruns_everything(offline):
+    offline.trips = [sample_trip(duration_days=5), sample_trip(duration_days=6)]
+    offline.revision = RevisionPlan(agents=["trip"], instructions="6 days now")
+    graph, cfg = build_graph(), _cfg("g6")
+    graph.invoke({"user_request": "5 days in Munnar"}, cfg)
+    graph.invoke(Command(resume={"feedback": "make it 6 days"}), cfg)
+    out = graph.invoke(Command(resume={"approved": True}), cfg)
+    assert out["trip"]["duration_days"] == 6
+    assert offline.runs["TripRequest"] == 2
+    assert offline.runs["destination"] == 2 and offline.runs["Itinerary"] >= 2

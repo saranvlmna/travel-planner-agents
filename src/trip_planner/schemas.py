@@ -181,7 +181,7 @@ class TripDocument(BaseModel):
     closing_note: str
 
 
-AgentName = Literal["destination", "news", "logistics", "itinerary", "stay", "packing", "budget", "pdf"]
+AgentName = Literal["trip", "destination", "news", "logistics", "itinerary", "stay", "packing", "budget", "pdf"]
 
 
 class RevisionPlan(BaseModel):

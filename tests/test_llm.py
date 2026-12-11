@@ -40,3 +40,21 @@ def test_revision_block_empty_without_feedback():
     block = revision_block(["swap day 3"], {"a": 1})
     assert "swap day 3" in block
     assert "Previous version" in block
+
+
+def test_structured_raises_clear_error_on_max_tokens(monkeypatch):
+    from trip_planner import llm
+    from trip_planner.schemas import PackingList
+
+    class FakeRunnable:
+        def invoke(self, messages):
+            return {"raw": AIMessage("{\"categ", response_metadata={"stop_reason": "max_tokens"}),
+                    "parsed": None, "parsing_error": ValueError("bad json")}
+
+    class FakeLLM:
+        def with_structured_output(self, *a, **k):
+            return FakeRunnable()
+
+    monkeypatch.setattr(llm, "get_llm", lambda effort="low": FakeLLM())
+    with pytest.raises(TripPlannerError, match="too long"):
+        llm.structured(PackingList, "sys", "prompt")

@@ -16,7 +16,7 @@ from trip_planner.agents.logistics import logistics_node
 from trip_planner.agents.news import news_node
 from trip_planner.agents.packing import packing_node
 from trip_planner.agents.pdf_builder import pdf_node
-from trip_planner.agents.review import REVISABLE, revise_node, review_node, route_after_review, route_revision
+from trip_planner.agents.review import REVISION_TARGETS, revise_node, review_node, route_after_review, route_revision
 from trip_planner.agents.stay import stay_node
 from trip_planner.state import TripState
 
@@ -55,6 +55,6 @@ def build_graph(checkpointer=None):
         builder.add_edge(name, "budget")
     builder.add_edge("budget", "review")
     builder.add_conditional_edges("review", route_after_review, ["pdf", "revise"])
-    builder.add_conditional_edges("revise", route_revision, REVISABLE)
+    builder.add_conditional_edges("revise", route_revision, REVISION_TARGETS)
     builder.add_edge("pdf", END)
     return builder.compile(checkpointer=checkpointer or InMemorySaver(), name="trip_planner")

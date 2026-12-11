@@ -80,7 +80,11 @@ def run_research_agent(name: str, system: str, task: str, tools: list[BaseTool],
         {"messages": [SystemMessage(system + RESEARCH_SUFFIX), HumanMessage(task)]},
         {"recursion_limit": 2 * config.RESEARCH_MAX_TURNS + 1},
     )
-    return result["messages"][-1].text
+    final = result["messages"][-1]
+    notes = final.text
+    if (final.response_metadata or {}).get("stop_reason") == "max_tokens":
+        notes += "\n\n[These research notes were cut off at the length limit and may be incomplete.]"
+    return notes
 
 
 def research_and_extract(name: str, schema: type[T], system: str, task: str, tools: list[BaseTool]) -> T:

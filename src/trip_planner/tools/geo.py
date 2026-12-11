@@ -21,10 +21,13 @@ def geocode(place: str, country: str = "") -> dict:
             results = _search(name)
             if not results:
                 continue
-            match = next(
-                (r for r in results if country and (r.get("country") or "").lower() == country.strip().lower()),
-                results[0],
-            )
+            if country.strip():
+                wanted = country.strip().lower()
+                match = next((r for r in results if (r.get("country") or "").lower() == wanted), None)
+                if match is None:
+                    continue  # same-named place elsewhere: don't silently use another country's data
+            else:
+                match = results[0]
             return {key: match.get(key) for key in FIELDS}
     except Exception as exc:  # noqa: BLE001 - tools never raise
         return error(f"Geocoding failed for {place}", exc)
