@@ -38,7 +38,7 @@ A person describes a trip in plain words in the terminal ("5 days in Munnar in M
 - Model: `claude-opus-5-5` (override with env `TRIP_PLANNER_MODEL`). Adaptive thinking; effort set explicitly (Opus 5.5 defaults to `medium`). Forced `tool_choice` is rejected by Opus 5.5, so structured output uses `method="json_schema"` (native structured outputs). Server-side refusal fallbacks are on (`server-side-fallback-2026-07-01`, `fallbacks: "default"`). Never send `temperature`.
 - Credentials: `ant auth login` or `ANTHROPIC_API_KEY` in `.env`. No other paid keys required.
 - Web research uses Claude's server-side web search tool (`web_search_20260318`).
-- Free, keyless data sources: Open-Meteo (geocoding, forecast, historical archive), Wikivoyage API, GDELT DOC 2.0, REST Countries, Frankfurter (fallback open.er-api.com). Requests send a generic User-Agent with no personal details.
+- Free, keyless data sources: Open-Meteo (geocoding, forecast, historical archive), Wikivoyage API, GDELT DOC 2.0, Babel CLDR data (offline; REST Countries v5 now needs a key), Frankfurter (fallback open.er-api.com). Requests send a generic User-Agent with no personal details.
 
 ## Approaches considered
 
